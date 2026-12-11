@@ -24,6 +24,20 @@ async function atlasSearch(vector, owner, docIds, limit) {
   return hits.map((h) => ({ ...h, score: 2 * h.score - 1 }));
 }
 
+/**
+ * Atlas indexes new chunks a few seconds after they are saved. Waits until the last one
+ * can be found, so that "ready" really means a question will see the document.
+ */
+export async function waitUntilSearchable(owner, docId, lastChunk) {
+  if (config.vectorSearch !== 'atlas') return;
+  for (let attempt = 0; attempt < 45; attempt++) {
+    const hits = await atlasSearch(lastChunk.embedding, owner, [docId], 50);
+    if (hits.some((h) => String(h._id) === String(lastChunk._id))) return;
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  console.warn(`Search index is still catching up for ${docId}`);
+}
+
 async function localSearch(vector, owner, docIds, limit) {
   const best = [];
   const length = norm(vector);

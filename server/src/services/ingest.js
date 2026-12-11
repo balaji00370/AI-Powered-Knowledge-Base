@@ -4,6 +4,7 @@ import { Chunk, Document } from '../models/index.js';
 import { chunkPages } from './chunk.js';
 import { embed } from './embeddings.js';
 import { extractPages } from './extract.js';
+import { waitUntilSearchable } from './search.js';
 
 const MAX_CHUNKS = 5000;
 
@@ -19,7 +20,8 @@ async function ingest(docId) {
 
     const vectors = await embed(chunks.map((c) => c.text), 'document');
     await Chunk.deleteMany({ docId });
-    await Chunk.insertMany(chunks.map((c, i) => ({ ...c, docId, owner: doc.owner, embedding: vectors[i] })));
+    const saved = await Chunk.insertMany(chunks.map((c, i) => ({ ...c, docId, owner: doc.owner, embedding: vectors[i] })));
+    await waitUntilSearchable(doc.owner, doc._id, saved.at(-1));
     const updated = await Document.updateOne({ _id: docId }, { status: 'ready', pageCount: pages.length, chunkCount: chunks.length });
     // The user may have deleted the document while it was processing.
     if (!updated.matchedCount) await Chunk.deleteMany({ docId });
