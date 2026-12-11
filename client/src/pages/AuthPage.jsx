@@ -64,7 +64,7 @@ export default function AuthPage({ onAuth }) {
           <button className="btn mt-1 py-2.5" disabled={busy}>{registering ? 'Create account' : 'Log in'}</button>
           <button
             type="button"
-            className="cursor-pointer py-1 text-sm font-medium text-indigo-600 hover:underline"
+            className="cursor-pointer py-3 text-sm font-medium text-indigo-600 hover:underline"
             onClick={() => {
               setRegistering(!registering);
               setError('');

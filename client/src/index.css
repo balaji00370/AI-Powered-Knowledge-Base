@@ -22,6 +22,26 @@
   }
 }
 
+/* Phones and tablets: finger-sized controls, and 16px fields so iOS does not zoom on focus. */
+@media (pointer: coarse) {
+  .btn,
+  .input {
+    min-height: 2.75rem;
+  }
+  .icon-btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 .react-pdf__Page {
   box-shadow: 0 1px 8px rgb(15 23 42 / 0.12);
 }

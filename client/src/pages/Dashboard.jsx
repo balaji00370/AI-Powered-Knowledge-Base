@@ -14,7 +14,7 @@ const FILE_COLOR = { pdf: 'bg-rose-50 text-rose-600', txt: 'bg-sky-50 text-sky-6
 const formatSize = (bytes) => (bytes > 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`);
 
 const pill = (active) =>
-  `cursor-pointer rounded-full border px-3 py-1 text-sm transition ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'}`;
+  `max-w-full cursor-pointer truncate rounded-full border px-3 py-1 text-sm transition pointer-coarse:py-2 ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'}`;
 
 export default function Dashboard() {
   const [docs, setDocs] = useState(null);
@@ -130,7 +130,8 @@ export default function Dashboard() {
           className={`flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-8 text-center transition ${dragging ? 'scale-[1.01] border-indigo-500 bg-indigo-50' : 'border-slate-300 bg-white'}`}
         >
           <span className="mb-3 rounded-full bg-indigo-50 p-3 text-indigo-600"><Icon name="upload" className="size-6" /></span>
-          <p className="font-medium">Drag and drop your files here</p>
+          <p className="font-medium pointer-coarse:hidden">Drag and drop your files here</p>
+          <p className="hidden font-medium pointer-coarse:block">Add your documents</p>
           <p className="mb-4 text-sm text-slate-500">PDF, TXT or MD{current ? ` · added to “${current.name}”` : ''}</p>
           <input
             ref={input}
@@ -172,8 +173,8 @@ export default function Dashboard() {
               <Icon name="trash" />
             </button>
           )}
-          <form onSubmit={newCollection} className="ml-auto flex gap-2">
-            <input className="input w-40" name="name" aria-label="New collection" placeholder="New collection" maxLength={80} />
+          <form onSubmit={newCollection} className="flex w-full gap-2 sm:ml-auto sm:w-auto">
+            <input className="input min-w-0 flex-1 sm:w-40 sm:flex-none" name="name" aria-label="New collection" placeholder="New collection" maxLength={80} />
             <button className="btn"><Icon name="plus" />Add</button>
           </form>
         </div>
@@ -189,8 +190,8 @@ export default function Dashboard() {
           {shown?.map((doc) => (
             <li key={doc._id} className="card flex flex-wrap items-center gap-3 p-3 transition hover:border-indigo-200">
               <span className={`flex size-10 items-center justify-center rounded-xl ${FILE_COLOR[doc.type]}`}><Icon name="file" className="size-5" /></span>
-              <div className="min-w-40 flex-1">
-                <p className="truncate font-medium">{doc.title}</p>
+              <div className="min-w-0 flex-1 basis-40">
+                <p className="line-clamp-2 font-medium break-all sm:line-clamp-1" title={doc.title}>{doc.title}</p>
                 <p className={`text-xs ${doc.status === 'failed' ? 'text-red-600' : 'text-slate-500'}`}>
                   {formatSize(doc.size)}
                   {doc.status === 'ready' && ` · ${doc.pageCount} page${doc.pageCount === 1 ? '' : 's'} · ${doc.chunkCount} chunks`}
@@ -209,7 +210,7 @@ export default function Dashboard() {
               )}
               <select
                 aria-label={`Collection for ${doc.title}`}
-                className="input"
+                className="input min-w-0 flex-1 sm:flex-none"
                 value={doc.collectionId ?? ''}
                 onChange={(e) =>
                   run(() => api(`/documents/${doc._id}`, { method: 'PATCH', body: { collectionId: e.target.value || null } }))

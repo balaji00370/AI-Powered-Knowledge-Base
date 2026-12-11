@@ -44,8 +44,9 @@ export default function SourceViewer({ source, onClose }) {
   return (
     <aside className="fixed inset-0 z-20 flex flex-col border-l border-slate-200 bg-white lg:static lg:w-[30rem] lg:shrink-0">
       <header className="flex items-center gap-2 border-b border-slate-200 p-3">
-        <p className="min-w-0 flex-1 truncate text-sm font-medium">
-          {source.title} · page {source.page}
+        <p className="flex min-w-0 flex-1 gap-1 text-sm font-medium">
+          <span className="truncate">{source.title}</span>
+          <span className="shrink-0">· page {source.page}</span>
         </p>
         <button type="button" onClick={onClose} className="icon-btn" aria-label="Close" title="Close"><Icon name="close" /></button>
       </header>

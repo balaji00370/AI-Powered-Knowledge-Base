@@ -21,7 +21,7 @@ function Answer({ message, onOpen }) {
         type="button"
         onClick={() => onOpen(source)}
         title={`${source.title}, page ${source.page}`}
-        className="mx-0.5 cursor-pointer rounded bg-indigo-100 px-1 align-super text-xs font-semibold text-indigo-700"
+        className="mx-0.5 cursor-pointer rounded bg-indigo-100 px-1 align-super text-xs font-semibold text-indigo-700 pointer-coarse:px-2.5 pointer-coarse:py-1"
       >
         {source.n}
       </button>
@@ -38,17 +38,18 @@ function Sources({ message, onOpen }) {
       key={s.n}
       type="button"
       onClick={() => onOpen(s)}
-      className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs ${strong ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : 'border-slate-200 text-slate-500'}`}
+      className={`flex max-w-full cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs pointer-coarse:py-2 ${strong ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : 'border-slate-200 text-slate-500'}`}
     >
-      {s.n}. {s.title} · p.{s.page}
+      <span className="truncate">{s.n}. {s.title}</span>
+      <span className="shrink-0">· p.{s.page}</span>
     </button>
   );
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+    <div className="mt-3 flex min-w-0 flex-wrap items-center gap-1.5">
       {cited.map((s) => chip(s, true))}
       {others.length > 0 && (
         <details className="text-xs text-slate-500">
-          <summary className="cursor-pointer">{others.length} other passage{others.length === 1 ? '' : 's'} searched</summary>
+          <summary className="cursor-pointer pointer-coarse:py-2">{others.length} other passage{others.length === 1 ? '' : 's'} searched</summary>
           <div className="mt-1.5 flex flex-wrap gap-1.5">{others.map((s) => chip(s, false))}</div>
         </details>
       )}
@@ -85,6 +86,7 @@ export default function ChatPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [source, setSource] = useState(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const created = useRef(null);
   const abort = useRef(null);
   const bottom = useRef(null);
@@ -95,6 +97,9 @@ export default function ChatPage() {
     loadChats();
     return () => abort.current?.abort();
   }, [loadChats]);
+
+  // Opening another chat closes the history drawer on phones.
+  useEffect(() => setHistoryOpen(false), [chatId]);
 
   useEffect(() => {
     // The chat we just created is already on screen.
@@ -181,19 +186,37 @@ export default function ChatPage() {
 
   return (
     <div className="flex h-full">
-      <nav aria-label="Chat history" className="hidden w-64 shrink-0 flex-col gap-1 overflow-y-auto border-r border-slate-200 bg-white p-3 md:flex">
-        <button type="button" className="btn mb-3" onClick={() => navigate('/chat')}><Icon name="plus" />New chat</button>
+      {historyOpen && <div className="fixed inset-0 z-20 bg-slate-900/40 md:hidden" onClick={() => setHistoryOpen(false)} />}
+      <nav
+        aria-label="Chat history"
+        className={`${historyOpen ? 'fixed inset-y-0 left-0 z-30 flex w-72 max-w-[85%] shadow-xl' : 'hidden'} flex-col gap-1 overflow-y-auto border-r border-slate-200 bg-white p-3 md:static md:z-auto md:flex md:w-64 md:max-w-none md:shrink-0 md:shadow-none`}
+      >
+        <button
+          type="button"
+          className="btn mb-3"
+          onClick={() => {
+            setHistoryOpen(false);
+            navigate('/chat');
+          }}
+        ><Icon name="plus" />New chat</button>
         {chats.length > 0 && <p className="px-2 pb-1 text-xs font-semibold tracking-wide text-slate-400 uppercase">Recent</p>}
         {chats.map((c) => (
           <div key={c._id} className={`group flex items-center rounded-lg ${c._id === chatId ? 'bg-indigo-50 text-indigo-800' : 'text-slate-600 hover:bg-slate-100'}`}>
-            <button type="button" onClick={() => navigate(`/chat/${c._id}`)} className="min-w-0 flex-1 cursor-pointer truncate px-2 py-2 text-left text-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setHistoryOpen(false);
+                navigate(`/chat/${c._id}`);
+              }}
+              className="min-w-0 flex-1 cursor-pointer truncate px-2 py-2 text-left text-sm pointer-coarse:py-3"
+            >
               {c.title}
             </button>
             <button
               type="button"
               aria-label={`Delete chat ${c.title}`}
               onClick={() => remove(c._id)}
-              className="icon-btn mr-1 opacity-0 group-hover:opacity-100 focus:opacity-100"
+              className="icon-btn mr-1 opacity-0 group-hover:opacity-100 focus:opacity-100 pointer-coarse:opacity-100"
             >
               <Icon name="trash" className="size-3.5" />
             </button>
@@ -202,7 +225,13 @@ export default function ChatPage() {
       </nav>
 
       <section className="flex min-w-0 flex-1 flex-col">
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-2 py-1 md:hidden">
+          <button type="button" className="icon-btn" aria-label="Chat history" title="Chat history" onClick={() => setHistoryOpen(true)}>
+            <Icon name="history" className="size-5" />
+          </button>
+          <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-600">{chats.find((c) => c._id === chatId)?.title ?? 'New chat'}</p>
+        </div>
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4">
           <div className="mx-auto flex max-w-2xl flex-col gap-4">
             {messages.length === 0 && !chatId && (
               <div className="mt-[12vh] flex flex-col items-center text-center">
@@ -230,7 +259,7 @@ export default function ChatPage() {
                   {i === messages.length - 1 && message.suggestions?.length > 0 && (
                     <div className="mt-3 flex flex-col items-start gap-2 border-t border-slate-100 pt-3">
                       {message.suggestions.map((s) => (
-                        <button key={s} type="button" disabled={busy} onClick={() => ask(s)} className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-left text-sm text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800 disabled:opacity-50">
+                        <button key={s} type="button" disabled={busy} onClick={() => ask(s)} className="flex max-w-full cursor-pointer items-center gap-2 wrap-anywhere rounded-xl pointer-coarse:py-2.5 border border-slate-200 px-3 py-1.5 text-left text-sm text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800 disabled:opacity-50">
                           <Icon name="sparkle" className="size-3.5 text-indigo-500" />{s}
                         </button>
                       ))}
@@ -249,7 +278,7 @@ export default function ChatPage() {
             e.preventDefault();
             ask(question);
           }}
-          className="p-3 pt-0"
+          className="p-2 pt-0 sm:p-3 sm:pt-0"
         >
           <div className="mx-auto flex max-w-2xl flex-col gap-2">
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
@@ -273,12 +302,7 @@ export default function ChatPage() {
               <div className="mt-1 flex items-center justify-between gap-2">
                 {/* A chat keeps the collection it started with. */}
                 <CollectionSelect value={collectionId} onChange={setCollectionId} disabled={Boolean(chatId)} />
-                {chatId && (
-                  <button type="button" className="icon-btn ml-auto md:hidden" aria-label="New chat" onClick={() => navigate('/chat')}>
-                    <Icon name="plus" />
-                  </button>
-                )}
-                <button className="btn size-9 p-0" aria-label="Ask" title="Ask (Enter)" disabled={busy || question.trim().length < 2}>
+                <button className="btn size-9 p-0 pointer-coarse:size-11" aria-label="Ask" title="Ask (Enter)" disabled={busy || question.trim().length < 2}>
                   <Icon name="send" />
                 </button>
               </div>

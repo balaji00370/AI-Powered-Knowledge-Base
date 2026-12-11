@@ -59,12 +59,12 @@ export default function App() {
       <header className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-slate-200 bg-white px-3 py-2.5 sm:gap-x-4 sm:px-4">
         <div className="flex items-center gap-2.5">
           <Logo />
-          <span className="hidden font-semibold tracking-tight sm:inline">Knowledge Base</span>
+          <span className="font-semibold tracking-tight">Knowledge Base</span>
         </div>
-        <nav className="flex gap-1 rounded-xl bg-slate-100 p-1 sm:mx-auto">
+        <nav aria-label="Main" className="mx-auto hidden gap-1 rounded-xl bg-slate-100 p-1 sm:flex">
           {NAV.map(([to, label, icon]) => (
             <NavLink key={to} to={to} end={to === '/'} className={tab}>
-              <Icon name={icon} className="hidden size-4 sm:block" />
+              <Icon name={icon} />
               {label}
             </NavLink>
           ))}
@@ -87,6 +87,19 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <nav aria-label="Main" className="grid grid-cols-3 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
+        {NAV.map(([to, label, icon]) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-xs font-medium ${isActive ? 'text-indigo-700' : 'text-slate-500'}`}
+          >
+            <Icon name={icon} className="size-5" />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }
