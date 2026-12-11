@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-default disabled:opacity-40;
+  }
+  .input {
+    @apply rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs transition outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:ring-3 focus:ring-indigo-100;
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-xs;
+  }
+  .icon-btn {
+    @apply cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700;
+  }
+}
+
+.react-pdf__Page {
+  box-shadow: 0 1px 8px rgb(15 23 42 / 0.12);
+}
+
+.react-pdf__Page__textContent mark {
+  background: rgb(250 204 21 / 0.5);
+  color: transparent;
+}
